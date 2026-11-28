@@ -2,7 +2,7 @@
 
 证据驱动的 FreeCAD 无头建模与验收 Skill，供 WorkBuddy / Codex 等智能体调用。
 
-方法论借鉴 [OmniSolidWorks-Skill](https://github.com/Haruhi764/OmniSolidWorks-Skill)，宿主从 SolidWorks COM 换成 FreeCADCmd。内置案例为参数化公路自行车。几何回读、静态干涉、保存-关闭-重开和 SHA-256 证据均来自实机；未实现的能力明确标为 `NOT_VERIFIED`，不伪造结果。项目定位与能力概览见 `docs/INTRODUCTION.md`。
+内置案例为参数化公路自行车。几何回读、静态干涉、保存-关闭-重开和 SHA-256 证据均来自实机；未实现的能力明确标为 `NOT_VERIFIED`，不伪造结果。项目定位与能力概览见 `docs/INTRODUCTION.md`。
 
 ## 环境要求
 
