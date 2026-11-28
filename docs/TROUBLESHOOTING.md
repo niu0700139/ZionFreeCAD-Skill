@@ -1,0 +1,29 @@
+# 无头 FreeCAD 踩坑
+
+## 宿主路径
+
+本机 FreeCAD 1.1.4 装在 `D:\FreeCAD LOG=D\Temp\FreeCAD\nsis.log\bin\`，目录名里带空格和 `=`。Shell 里必须整体加引号；`preflight.py` 用 glob `D:\FreeCAD*\bin\freecadcmd.exe` 自动探测，也可以显式传 `--freecadcmd`。
+
+系统 Python 里 `import FreeCAD` 会失败，这是正常的：建模和验证脚本必须由 FreeCADCmd 执行，编排器用普通 Python 即可。
+
+## Part API
+
+| 坑 | 正确做法 |
+|---|---|
+| `Part.makeTorus` / `makeCylinder` 不接受关键字参数 | 全部用位置参数 |
+| `Part.Circle` 参数顺序 | `Part.Circle(中心, 法向, 半径)` |
+| `Part.Wire([edge])` | 必须传边列表 |
+| 管道 | `Part.Wire([spine]).makePipeShell([profile], True, False)` |
+| 非均匀缩放 | `transformShape` 无效，用放样 `Part.makeLoft` |
+| `edge.Curve.Center` | 是局部坐标；世界坐标用 `edge.CenterOfMass` |
+| 圆环/放样的 BoundBox 虚大，保存重开后最多差 28 mm | 校验用 `lib/geometry.extents()` 网格顶点极值或改看体积；本仓库的 `bbox_readback` 已改用它 |
+| `Shape.tessellate(tol)` 缓存 | 改精度要用 `MeshPart.meshFromShape` 重新网格化 |
+| `BSpline.interpolate` 过冲 | 自写 Catmull-Rom 采样后再 `makePipeShell` |
+
+## 进程与输出
+
+- build 与 verify 必须是两个进程；否则"保存关闭重开"只是自称。
+- FreeCADCmd 会打印许可证横幅，日志里忽略即可；真正结果看 `OMNIFC_BUILD_OK` / `OMNIFC_VERIFY_OK`。
+- Python 输出建议设 `PYTHONIOENCODING=utf-8`，避免中文 detail 在 Windows 控制台乱码。
+- 重跑请用新的运行目录；`--resume --run <id>` 会跳过已有检查点的步骤。
+- 验证失败时先看 `logs/verify.log`，`verify.json` 仍会写出，便于定位是哪一项 FAIL。

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "job_id": "bicycle_road",
+  "document_type": "assembly",
+  "units": "mm",
+  "build_script": "examples/bicycle/build_bicycle.py",
+  "parameters": {
+    "wheelbase": 1020,
+    "wheel_diameter": 692,
+    "bottom_bracket_height": 272,
+    "head_angle_deg": 73,
+    "rake": 45,
+    "chainline": 43.5,
+    "chainring_teeth": 52,
+    "cog_teeth": 16
+  },
+  "outputs": {
+    "document": "bicycle.FCStd",
+    "step": "bicycle.step",
+    "stl": "bicycle.stl"
+  },
+  "validation": {
+    "geometry": [
+      {"name": "tyre", "volume": 2940155.151, "tolerance": 0.001, "solids": 2},
+      {"name": "rim", "volume": 2383790.240, "tolerance": 0.001, "solids": 2},
+      {"name": "seat_tube", "volume": 429519.486, "tolerance": 0.001, "solids": 1},
+      {"name": "chainstay", "volume": 333617.080, "tolerance": 0.001, "solids": 2},
+      {"name": "chainring", "volume": 26153.759, "tolerance": 0.001, "solids": 1},
+      {"name": "chainring_boss", "volume": 12256.924, "tolerance": 0.001, "solids": 1},
+      {"name": "spider", "volume": 13050.000, "tolerance": 0.001, "solids": 5},
+      {"name": "chain_ring", "volume": 22818.525, "tolerance": 0.001, "solids": 1}
+    ],
+    "interference": [
+      {"a": "chainring", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0},
+      {"a": "spider", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0},
+      {"a": "chain_ring", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0},
+      {"a": "chainring_boss", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0}
+    ],
+    "bbox_tolerance": 0.25
+  }
+}
