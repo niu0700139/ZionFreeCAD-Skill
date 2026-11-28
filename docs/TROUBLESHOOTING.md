@@ -22,8 +22,10 @@
 
 ## 进程与输出
 
-- build 与 verify 必须是两个进程；否则"保存关闭重开"只是自称。
-- FreeCADCmd 会打印许可证横幅，日志里忽略即可；真正结果看 `OMNIFC_BUILD_OK` / `OMNIFC_VERIFY_OK`。
-- Python 输出建议设 `PYTHONIOENCODING=utf-8`，避免中文 detail 在 Windows 控制台乱码。
-- 重跑请用新的运行目录；`--resume --run <id>` 会跳过已有检查点的步骤。
-- 验证失败时先看 `logs/verify.log`，`verify.json` 仍会写出，便于定位是哪一项 FAIL。
+| 项 | 说明 |
+|---|---|
+| 进程隔离 | build 与 verify 必须是两个进程，否则"保存关闭重开"只是自称 |
+| 日志横幅 | FreeCADCmd 会打印许可证横幅，可忽略；结果看 `OMNIFC_BUILD_OK` / `OMNIFC_VERIFY_OK` |
+| 中文编码 | 设 `PYTHONIOENCODING=utf-8`，避免 Windows 控制台乱码 |
+| 重跑 | 使用新的运行目录；`--resume --run <id>` 会跳过已有检查点的步骤 |
+| 失败定位 | 先看 `logs/verify.log`；`verify.json` 仍会写出，标明具体 FAIL 项 |

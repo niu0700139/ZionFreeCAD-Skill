@@ -49,7 +49,7 @@
 | `built.json` | `e38ad363c86ea8877419011d7d93f6553bd2c1eaae5c5fdb5d2275feb506f794` |
 | `verify.json` | `171ec48f74c8cf1c58667a0e30a224790079945cf831178c74a754edba48e4fa` |
 
-完整证据清单在每次运行的 `result.json`；`report.md` 是同一结果的可读版本。
+每次重新运行的哈希会随文件时间戳变化，以上为该次运行的记录。完整证据清单在每次运行的 `result.json`；`report.md` 是同一结果的可读版本。
 
 ## 可视化产物
 
