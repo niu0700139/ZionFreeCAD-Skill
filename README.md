@@ -2,7 +2,7 @@
 
 证据驱动的 FreeCAD 无头建模与验收 Skill，供 WorkBuddy / Codex 等智能体调用。
 
-方法论借鉴 [OmniSolidWorks-Skill](https://github.com/Haruhi764/OmniSolidWorks-Skill)，宿主从 SolidWorks COM 换成 FreeCADCmd。内置案例为参数化公路自行车。几何回读、静态干涉、保存-关闭-重开和 SHA-256 证据均来自实机；未实现的能力明确标为 `NOT_VERIFIED`，不伪造结果。
+方法论借鉴 [OmniSolidWorks-Skill](https://github.com/Haruhi764/OmniSolidWorks-Skill)，宿主从 SolidWorks COM 换成 FreeCADCmd。内置案例为参数化公路自行车。几何回读、静态干涉、保存-关闭-重开和 SHA-256 证据均来自实机；未实现的能力明确标为 `NOT_VERIFIED`，不伪造结果。项目定位与能力概览见 `docs/INTRODUCTION.md`。
 
 ## 环境要求
 
@@ -111,6 +111,7 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 | `examples/bicycle/` | 自行车建模与页面生成脚本 |
 | `examples/bracket/` | 烟雾测试建模脚本 |
 | `case-review/RESULT.md` | 自行车案例验收摘要 |
+| `docs/INTRODUCTION.md` | 项目定位、能力概览与适用场景 |
 | `docs/METHOD.md` | 方法论与验收分级 |
 | `docs/DRAWING.md` | 出图作业、标注性质、PDF 与边界 |
 | `docs/TROUBLESHOOTING.md` | 无头 FreeCAD 踩坑 |
