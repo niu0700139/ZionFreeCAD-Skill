@@ -59,7 +59,7 @@ def mark(out, name):
 def write_report(out, result):
     checks = result["checks"]
     lines = [
-        "# OmniFreeCAD 验收报告",
+        "# ZionFreeCAD 验收报告",
         "",
         "- 作业：`%s`  |  运行：`%s`" % (result["job_id"], result["run_id"]),
         "- 总判定：**%s**  |  完成时间：%s" % (result["overall"], result["finished_at"]),

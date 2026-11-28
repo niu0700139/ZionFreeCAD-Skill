@@ -1,4 +1,4 @@
-# OmniFreeCAD-Skill
+# ZionFreeCAD-Skill
 
 证据驱动的 FreeCAD 无头建模与验收 Skill，给 WorkBuddy / Codex 这类智能体用。
 
@@ -62,7 +62,7 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "/d/FreeCAD LOG=D/
 
 ## 装成 WorkBuddy Skill
 
-把整个仓库目录复制到 `~/.workbuddy-ai/skills/omnifreecad/`，或在 WorkBuddy 里安装为项目级 Skill。智能体会读取 `SKILL.md` 并按其中的流程调用脚本。
+把整个仓库目录复制到 `~/.workbuddy-ai/skills/zionfreecad/`，或在 WorkBuddy 里安装为项目级 Skill。智能体会读取 `SKILL.md` 并按其中的流程调用脚本。
 
 ## 案例：公路自行车
 

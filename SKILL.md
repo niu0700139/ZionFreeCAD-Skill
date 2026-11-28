@@ -1,9 +1,9 @@
 ---
-name: omnifreecad
+name: zionfreecad
 description: Evidence-driven FreeCAD modeling and verification for WorkBuddy. Use when creating or modifying parametric parts/assemblies, exporting FCStd/STEP/STL, checking geometry readback and static interference, or producing an acceptance report with SHA-256 evidence.
 ---
 
-# OmniFreeCAD
+# ZionFreeCAD
 
 本地 FreeCAD 无头建模与证据驱动验收。旗舰案例是公路自行车（`jobs/bicycle_road.json` + `examples/bicycle/`），实测结果见 `case-review/RESULT.md`。核心原则：**先有作业单，再建模；先预检，再动手；保存、关闭、用独立进程重开后才有资格报 PASS。**
 

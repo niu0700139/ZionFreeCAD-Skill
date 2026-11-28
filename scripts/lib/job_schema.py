@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Structural validation of an OmniFreeCAD job (no FreeCAD import required)."""
+"""Structural validation of a ZionFreeCAD job (no FreeCAD import required)."""
 import os
 import re
 
