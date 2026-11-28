@@ -54,3 +54,7 @@
 ## 可视化产物
 
 `bicycle_mesh.json` 由建模阶段写出，`make_viewer.py` 与 `make_sim.py` 从中生成自包含的 `bicycle_viewer.html`（18,656 面）和 `bicycle_sim.html`（17,554 面），数据内联，可单独分发。
+
+## 工程图
+
+`jobs/bicycle_drawing.json` 在同一模型上追加 A3 工程图：四个 TechDraw 投影视图、X/Y/Z 实测尺寸、61 行 BOM（图纸列前 9 行，完整表在 `bom.csv`）、8 个气泡。输出 `drawing.svg`、`drawing.dxf` 和按 A3 纸型转换的 `drawing.pdf`，均纳入验收链并记为 PASS。尺寸与 BOM 为非关联脚本标注。

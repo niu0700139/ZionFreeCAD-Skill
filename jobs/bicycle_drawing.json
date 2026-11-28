@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "job_id": "bicycle_drawing",
+  "document_type": "drawing",
+  "units": "mm",
+  "build_script": "examples/bicycle/build_bicycle.py",
+  "parameters": {
+    "wheelbase": 1020,
+    "wheel_diameter": 692,
+    "bottom_bracket_height": 272,
+    "head_angle_deg": 73,
+    "rake": 45,
+    "chainline": 43.5,
+    "chainring_teeth": 52,
+    "cog_teeth": 16
+  },
+  "outputs": {
+    "document": "bicycle.FCStd",
+    "step": "bicycle.step",
+    "stl": "bicycle.stl"
+  },
+  "drawing": {
+    "sheet": "a3",
+    "views": ["front", "top", "right", "iso"],
+    "bom_rows": 12,
+    "balloons": 8
+  },
+  "validation": {
+    "geometry": [],
+    "interference": [
+      {"a": "chainring", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0},
+      {"a": "spider", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0},
+      {"a": "chain_ring", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0},
+      {"a": "chainring_boss", "b": "chainstay", "max_volume": 0.0, "tolerance": 0.0}
+    ],
+    "bbox_tolerance": 0.25
+  }
+}

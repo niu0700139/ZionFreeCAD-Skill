@@ -50,6 +50,12 @@ class TestJobSchema(unittest.TestCase):
         bad = dict(self.job, outputs={"document": "C:/tmp/a.FCStd"})
         self.assertTrue(any("relative" in e for e in validate_job(bad, ROOT)))
 
+    def test_drawing_job_config(self):
+        job = read_json(os.path.join(ROOT, "jobs", "bicycle_drawing.json"))
+        self.assertEqual(validate_job(job, ROOT), [])
+        bad = dict(job, drawing={"sheet": "a5"})
+        self.assertTrue(any("sheet" in e for e in validate_job(bad, ROOT)))
+
 
 if __name__ == "__main__":
     unittest.main()

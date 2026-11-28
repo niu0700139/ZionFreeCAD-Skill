@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "job_id": "bracket_drawing",
+  "document_type": "drawing",
+  "units": "mm",
+  "build_script": "examples/bracket/build_bracket.py",
+  "parameters": {
+    "width": 80,
+    "height": 60,
+    "thickness": 12,
+    "hole_d": 20,
+    "hole_x": 40,
+    "hole_y": 30,
+    "clearance": 0.2,
+    "pin_height": 30,
+    "pin_below": 2
+  },
+  "outputs": {
+    "document": "bracket.FCStd",
+    "step": "bracket.step",
+    "stl": "bracket.stl"
+  },
+  "drawing": {
+    "sheet": "a4",
+    "views": ["front", "top", "right"],
+    "bom_rows": 8,
+    "balloons": 4
+  },
+  "validation": {
+    "geometry": [
+      {"name": "base", "volume": 53830.088816, "tolerance": 0.001, "solids": 1},
+      {"name": "pin", "volume": 9051.556754, "tolerance": 0.001, "solids": 1}
+    ],
+    "interference": [
+      {"a": "base", "b": "pin", "max_volume": 0.0, "tolerance": 0.0}
+    ],
+    "bbox_tolerance": 0.05
+  }
+}

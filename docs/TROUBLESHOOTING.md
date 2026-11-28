@@ -19,6 +19,9 @@
 | 圆环/放样的 BoundBox 虚大，保存重开后最多差 28 mm | 校验用 `scripts/lib/geometry.py` 的 `extents()` 网格顶点极值或改看体积；本仓库的 `bbox_readback` 已改用它 |
 | `Shape.tessellate(tol)` 缓存 | 改精度要用 `MeshPart.meshFromShape` 重新网格化 |
 | `BSpline.interpolate` 过冲 | 自写 Catmull-Rom 采样后再 `makePipeShell` |
+| `view.X/Y` 是带单位量 | 用 `view.X.Value` / `view.Y.Value` 写 SVG，不能直接与 float 相加 |
+| 多视图被自动摆到页面中心 | `page.addView()` 后再设 `X/Y`，并置 `AutoPosition = False` |
+| 右视图投影坐标系失败 | 方向与默认 X 方向平行，显式设置 `view.XDirection` |
 
 ## 进程与输出
 
@@ -29,3 +32,4 @@
 | 中文编码 | 设 `PYTHONIOENCODING=utf-8`，避免 Windows 控制台乱码 |
 | 重跑 | 使用新的运行目录；`--resume --run <id>` 会跳过已有检查点的步骤 |
 | 失败定位 | 先看 `logs/verify.log`；`verify.json` 仍会写出，标明具体 FAIL 项 |
+| PDF 纸型 | `make_pdf.py` 优先用 `pdf_chrome.js` 经 CDP 指定 A4/A3；无 Node/Chrome 时退回浏览器 CLI，可能变成 Letter，此时按 `NOT_VERIFIED` 报告 |

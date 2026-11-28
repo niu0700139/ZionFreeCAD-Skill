@@ -20,6 +20,7 @@ python -m unittest discover -s tests
 python scripts/preflight.py --out outputs/preflight
 python scripts/run_job.py jobs/bicycle_road.json
 python scripts/make_pages.py
+python scripts/run_job.py jobs/bicycle_drawing.json
 ```
 
 产物位于 `outputs/<job_id>/<run_id>/`，包括 `bicycle.FCStd`、`bicycle.step`、`bicycle.stl`、`built.json`、`verify.json`、`result.json`、`report.md`、`logs/`，以及建模脚本写出的 `bicycle_mesh.json` 和 `bicycle_wireframe.json`。最后一步会生成自包含的 `bicycle_viewer.html` 与 `bicycle_sim.html`。
@@ -44,6 +45,20 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 | 证据与哈希 | `built.json` / `verify.json` / `result.json` / `report.md` + 全文件 SHA-256 |
 | RC2 / RC3 / 实验性分级 | `PASS / FAIL / EXPERIMENTAL / NOT_VERIFIED` 四级状态 |
 | 检查点续跑 | `state/*.ok`，用 `--resume --run <id>` 续跑 |
+| 工程图交付 | TechDraw 投影 + SVG/DXF 导出 + BOM；纳入同一验收链 |
+
+## 出图能力
+
+`document_type: "drawing"` 的作业会先建模并验收，再生成工程图：
+
+| 产物 | 内容 |
+|---|---|
+| `drawing.svg` | A4/A3 图框、三/四视图、X/Y/Z 尺寸、BOM 表、气泡、标题栏 |
+| `drawing.dxf` | TechDraw 原生页面导出的投影视图 |
+| `drawing.pdf` | 按 A4/A3 纸型从 SVG 转换（需本机有 Node.js 与 Chrome；否则记 `NOT_VERIFIED`） |
+| `bom.csv` | 完整 BOM；图纸上只列前若干行 |
+
+尺寸、BOM 与气泡是脚本生成的 SVG 标注，**非关联尺寸**，不随模型自动更新；每次运行都从当前几何重新测量。DXF 只含投影视图，标注在 SVG/PDF 中。
 
 ## 写自己的作业
 
@@ -58,6 +73,7 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 | `dependencies` | 可选，外部依赖的路径与 SHA-256 |
 | `outputs` | `document` 必填，`step` / `stl` 可选，均为相对文件名 |
 | `validation` | 可选，`geometry` 期望值、`interference` 零件对、`bbox_tolerance` |
+| `drawing` | 仅出图作业：`sheet`(`a4`/`a3`)、`views`、`scale`、`bom_rows`、`balloons` |
 
 建模脚本从环境变量 `OMNIFC_JOB` 和 `OMNIFC_OUT` 读取作业与输出目录，并调用 `fc_common.save_outputs()` 写出模型和 `built.json`。可参考 `examples/bracket/build_bracket.py`。
 
@@ -84,8 +100,13 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 | `scripts/verify_in_freecad.py` | FreeCAD 侧重开验收 |
 | `scripts/fc_common.py` | 构建脚本的保存与测量助手 |
 | `scripts/make_pages.py` | 由作业输出重建交互 HTML |
+| `scripts/draw_in_freecad.py` | TechDraw 出图：视图、尺寸、BOM、气泡、SVG/DXF |
+| `scripts/make_pdf.py` / `pdf_chrome.js` | SVG 转 A4/A3 PDF |
+| `templates/` | A4/A3 图框模板 |
 | `scripts/lib/` | 哈希、原子写 JSON、几何极值、作业单校验 |
 | `jobs/bicycle_road.json` | 内置公路自行车作业 |
+| `jobs/bicycle_drawing.json` | 自行车 A3 工程图作业 |
+| `jobs/bracket_drawing.json` | 板件 A4 工程图作业 |
 | `jobs/bracket_demo.json` | 轻量烟雾测试作业 |
 | `examples/bicycle/` | 自行车建模与页面生成脚本 |
 | `examples/bracket/` | 烟雾测试建模脚本 |
@@ -116,7 +137,8 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 |---|---|
 | 参数化零件、FCStd / STEP / STL 导出、独立进程重开 | 实测通过 |
 | 静态实体干涉、体积与网格 bbox 回读 | 实测通过 |
+| 工程图 / BOM / SVG / DXF / PDF | 已实现，尺寸与 BOM 为非关联脚本标注 |
 | 其他 FreeCAD 主版本 | 未验证 |
-| 工程图 / BOM / 爆炸视图 / 连续运动仿真 | 未实现 |
+| 原生关联尺寸 / 爆炸视图 / 连续运动仿真 | 未实现 |
 
 MIT 许可，详见 `LICENSE`。原始方法论致谢见 `docs/METHOD.md`。

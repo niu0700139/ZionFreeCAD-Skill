@@ -4,7 +4,7 @@ import os
 import re
 
 SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
-DOCUMENT_TYPES = ("part", "assembly")
+DOCUMENT_TYPES = ("part", "assembly", "drawing")
 
 
 def validate_job(job, repo_root=None):
@@ -66,4 +66,11 @@ def validate_job(job, repo_root=None):
         for i, item in enumerate(validation.get("interference", [])):
             if not isinstance(item, dict) or not item.get("a") or not item.get("b"):
                 errors.append("validation.interference[%d] needs a and b" % i)
+
+    if job.get("document_type") == "drawing":
+        cfg = job.get("drawing")
+        if not isinstance(cfg, dict):
+            errors.append("drawing job requires a drawing config object")
+        elif cfg.get("sheet", "a4") not in ("a4", "a3"):
+            errors.append("drawing.sheet must be 'a4' or 'a3'")
     return errors

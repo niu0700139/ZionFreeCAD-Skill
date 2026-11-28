@@ -153,8 +153,53 @@ def main():
             return 1
         mark(out, "verify")
 
+    # 4. drawing jobs: project views and write SVG / DXF / BOM
+    drawing = None
+    pdf = None
+    if job.get("document_type") == "drawing":
+        if not done(out, "draw", ("drawing.svg", "drawing.json")):
+            proc = run_freecad(exe, os.path.join(HERE, "draw_in_freecad.py"), job_path, out, "draw")
+            if not os.path.isfile(os.path.join(out, "drawing.json")):
+                print("draw failed; see logs/draw.log")
+                return 1
+            mark(out, "draw")
+        drawing = read_json(os.path.join(out, "drawing.json"))
+        if not done(out, "pdf", ("drawing_pdf.json",)):
+            subprocess.run(
+                [sys.executable, os.path.join(HERE, "make_pdf.py"),
+                 "--svg", os.path.join(out, "drawing.svg"),
+                 "--pdf", os.path.join(out, "drawing.pdf"),
+                 "--out-json", os.path.join(out, "drawing_pdf.json")],
+                cwd=out, capture_output=True, text=True, timeout=300)
+            mark(out, "pdf")
+        if os.path.isfile(os.path.join(out, "drawing_pdf.json")):
+            pdf = read_json(os.path.join(out, "drawing_pdf.json"))
+
     verify = read_json(os.path.join(out, "verify.json"))
     checks = list(verify.get("checks", []))
+    if drawing:
+        dxf_path = os.path.join(out, drawing["dxf"]) if drawing.get("dxf") else ""
+        checks.extend([
+            {"id": "drawing_views",
+             "status": PASS if len(drawing.get("views", [])) >= 3 else FAIL,
+             "detail": "%d projected views" % len(drawing.get("views", []))},
+            {"id": "drawing_dimensions",
+             "status": PASS if len(drawing.get("dimensions", {})) >= 3 else FAIL,
+             "detail": "X/Y/Z auto-measured"},
+            {"id": "drawing_bom",
+             "status": PASS if drawing.get("bom_rows", 0) > 0 else FAIL,
+             "detail": "%d BOM rows, %d shown, full list in bom.csv"
+                       % (drawing.get("bom_rows", 0), drawing.get("bom_shown", 0))},
+            {"id": "drawing_balloons",
+             "status": PASS if drawing.get("balloons", 0) > 0 else FAIL,
+             "detail": "%d balloons" % drawing.get("balloons", 0)},
+            {"id": "drawing_dxf",
+             "status": PASS if dxf_path and os.path.isfile(dxf_path) and os.path.getsize(dxf_path) > 0 else FAIL,
+             "detail": drawing.get("dxf_error") or "native TechDraw DXF page"},
+        ])
+        if pdf:
+            checks.append({"id": "drawing_pdf", "status": pdf["status"],
+                           "detail": "%s: %s" % (pdf.get("tool") or "none", pdf.get("detail"))})
     if not any(c["status"] == PASS for c in checks):
         checks.insert(0, {"id": "verification", "status": FAIL, "detail": "no check passed"})
     failed = [c["id"] for c in checks if c["status"] == FAIL]
@@ -169,12 +214,16 @@ def main():
         "failed_checks": failed,
         "checks": checks,
         "host": pf,
+        "drawing": drawing,
+        "pdf": pdf,
         "evidence": inventory(out),
         "acceptance": {
             "fresh_process_reopen": PASS,
             "static_interference": PASS if any(c["id"] == "static_interference" and c["status"] == PASS for c in checks) else NOT_VERIFIED,
             "continuous_swept_collision": NOT_VERIFIED,
             "independent_cad_editability": NOT_VERIFIED,
+            "associative_dimensions": NOT_VERIFIED,
+            "drawing_annotations": "scripted (SVG overlays), not native TechDraw dimensions",
         },
     }
     write_json(os.path.join(out, "result.json"), result)

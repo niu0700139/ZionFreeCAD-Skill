@@ -15,12 +15,14 @@ description: Evidence-driven FreeCAD modeling and verification for WorkBuddy. Us
 4. 构建脚本在 FreeCADCmd 内运行，必须调用 `fc_common.save_outputs()` 写出 FCStd/STEP/STL 与 `built.json`。
 5. 验证脚本在**另一个 FreeCADCmd 进程**中重开文档，逐项输出 `PASS / FAIL / EXPERIMENTAL / NOT_VERIFIED`。
 6. 交付 `result.json`、`report.md` 和带 SHA-256 的证据清单。报告只能复述检查结果，不得把 `NOT_VERIFIED` 说成通过。
-7. 如需自行车案例的交互页面，运行 `python scripts/make_pages.py`，它会自动选最新一次作业输出并生成 HTML。
+7. `document_type: "drawing"` 的作业在验收后自动出图：TechDraw 投影视图、SVG/DXF、BOM、气泡和 PDF，并写入 `drawing.json` 与报告。
+8. 如需自行车案例的交互页面，运行 `python scripts/make_pages.py`，它会自动选最新一次作业输出并生成 HTML。
 
 ## 边界
 
 - 只支持 mm；静态实体干涉用 bbox 预筛 + `common()` 求交集体积。
-- 连续扫掠碰撞、自动运动仿真、独立 CAD 回读编辑、工程图/BOM：**未实现或未验证**，按 `NOT_VERIFIED` 报告。
+- 工程图已实现，但尺寸、BOM 与气泡是脚本生成的非关联标注；DXF 只含投影视图。
+- 连续扫掠碰撞、自动运动仿真、独立 CAD 回读编辑、原生关联尺寸：**未实现或未验证**，按 `NOT_VERIFIED` 报告。
 - OCC 的 BoundBox 对圆环面/放样面会虚大，bbox 只作粗筛；几何结论以体积回读和布尔求交为准。
 - 其他 FreeCAD 主版本未验收；换版本必须重跑预检并做一次实机回归。
 

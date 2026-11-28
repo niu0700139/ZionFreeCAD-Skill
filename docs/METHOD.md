@@ -37,7 +37,22 @@ OmniSolidWorks-Skill 的可迁移内核不是"调 SolidWorks API"，而是**把�
 | `stl_editability` | 独立 CAD 回读编辑 | 未验证 |
 | `units` | mm | 通过 |
 
-### 5. 证据与交付
+### 5. 工程图（仅 drawing 作业）
+
+`draw_in_freecad.py` 在**同一个 FreeCADCmd 进程**中复用已验收文档，建立 TechDraw 页面与视图：
+
+| 检查 | 方法 | 判定 |
+|---|---|---|
+| `drawing_views` | 页面视图数 | ≥ 3 个投影视图 |
+| `drawing_dimensions` | 几何实测 X/Y/Z | 三项均有值 |
+| `drawing_bom` | 按零件名汇总数量与体积 | 行数 > 0，完整表写入 `bom.csv` |
+| `drawing_balloons` | 气泡数量 | > 0 |
+| `drawing_dxf` | `TechDraw.writeDXFPage()` 输出 | 文件非空 |
+| `drawing_pdf` | SVG 经 Chrome CDP 按 A4/A3 纸型转换 | 文件非空；无浏览器时 `NOT_VERIFIED` |
+
+尺寸与 BOM 是脚本生成的 SVG 标注，**非关联**，每次从当前几何重新测量。DXF 只含投影视图，标注保留在 SVG/PDF。
+
+### 6. 证据与交付
 
 `result.json` 汇总状态、宿主信息、失败项与全文件 SHA-256；`report.md` 给人看。检查点写在 `state/`，中断后带 `--resume` 续跑。
 
@@ -58,5 +73,5 @@ OmniSolidWorks-Skill 的可迁移内核不是"调 SolidWorks API"，而是**把�
 |---|---|
 | 静态干涉与运动碰撞 | 静态实体干涉不等于运动碰撞；连续扫掠碰撞与自动运动仿真不支持 |
 | bbox 可靠性 | 对圆环面、放样面可能虚大；几何结论以体积和布尔求交为准 |
-| 出图能力 | 工程图、BOM、原生爆炸视图尚未实现 |
+| 出图能力 | SVG/DXF/PDF 与 BOM 已实现；原生关联尺寸和爆炸视图尚未实现 |
 | GUI 依赖 | FreeCADCmd 无 GUI，视图属性可能不可用；构建脚本不得依赖 GUI |
