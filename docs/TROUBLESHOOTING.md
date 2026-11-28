@@ -16,7 +16,7 @@
 | 管道 | `Part.Wire([spine]).makePipeShell([profile], True, False)` |
 | 非均匀缩放 | `transformShape` 无效，用放样 `Part.makeLoft` |
 | `edge.Curve.Center` | 是局部坐标；世界坐标用 `edge.CenterOfMass` |
-| 圆环/放样的 BoundBox 虚大，保存重开后最多差 28 mm | 校验用 `lib/geometry.extents()` 网格顶点极值或改看体积；本仓库的 `bbox_readback` 已改用它 |
+| 圆环/放样的 BoundBox 虚大，保存重开后最多差 28 mm | 校验用 `scripts/lib/geometry.py` 的 `extents()` 网格顶点极值或改看体积；本仓库的 `bbox_readback` 已改用它 |
 | `Shape.tessellate(tol)` 缓存 | 改精度要用 `MeshPart.meshFromShape` 重新网格化 |
 | `BSpline.interpolate` 过冲 | 自写 Catmull-Rom 采样后再 `makePipeShell` |
 

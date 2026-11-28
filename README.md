@@ -1,47 +1,78 @@
 # ZionFreeCAD-Skill
 
-证据驱动的 FreeCAD 无头建模与验收 Skill，给 WorkBuddy / Codex 这类智能体用。
+证据驱动的 FreeCAD 无头建模与验收 Skill，供 WorkBuddy / Codex 等智能体调用。
 
-借鉴 [OmniSolidWorks-Skill](https://github.com/Haruhi764/OmniSolidWorks-Skill) 的方法论，把宿主从 SolidWorks COM 换成 FreeCADCmd。**旗舰案例是咱自己建的那台公路自行车**，不是原项目的夹爪。几何回读、静态干涉、保存关闭重开和 SHA-256 证据都来自实机；做不到的项目明确标 `NOT_VERIFIED`，不编造。
+方法论借鉴 [OmniSolidWorks-Skill](https://github.com/Haruhi764/OmniSolidWorks-Skill)，宿主从 SolidWorks COM 换成 FreeCADCmd。内置案例为参数化公路自行车。几何回读、静态干涉、保存-关闭-重开和 SHA-256 证据均来自实机；未实现的能力明确标为 `NOT_VERIFIED`，不伪造结果。
+
+## 环境要求
+
+| 项 | 要求 |
+|---|---|
+| 操作系统 | Windows x64（实测 Windows 11） |
+| FreeCAD | 1.1.4 x64，需 `freecadcmd.exe`；其他主版本未验证 |
+| Python | 3.12 及以上（实测 3.13.14）；编排器只用标准库，无需 `pip install` |
+| 工作目录 | 仓库目录可写，用于生成 `outputs/` |
+
+## 快速开始
+
+```bash
+python -m unittest discover -s tests
+python scripts/preflight.py --out outputs/preflight
+python scripts/run_job.py jobs/bicycle_road.json
+python scripts/make_pages.py
+```
+
+产物位于 `outputs/<job_id>/<run_id>/`，包括 `bicycle.FCStd`、`bicycle.step`、`bicycle.stl`、`built.json`、`verify.json`、`result.json`、`report.md`、`logs/`，以及建模脚本写出的 `bicycle_mesh.json` 和 `bicycle_wireframe.json`。最后一步会生成自包含的 `bicycle_viewer.html` 与 `bicycle_sim.html`。
+
+`jobs/bracket_demo.json` 是轻量烟雾测试，用于快速确认管线可用。
+
+自动探测不到 FreeCADCmd 时，可用参数或环境变量指定：
+
+```bash
+python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freecadcmd.exe"
+```
 
 ## 为什么这样设计
 
 | 原项目思路 | 本仓库对应做法 |
 |---|---|
 | 作业单驱动（`job.json`，含 schema / params / outputs / validation） | 同样的作业 JSON，先结构校验再执行 |
-| 预检宿主与版本 | `preflight.py` 定位 FreeCADCmd，读取真实版本 |
+| 预检宿主与版本 | `preflight.py` 定位 FreeCADCmd，回读真实版本 |
 | 原生几何与配合回读 | 独立进程重开 FCStd，按 Label 读回体积 / 实体数 / bbox |
 | 静态干涉 + AABB 粗筛 | bbox 预筛后 `common()` 求交集体积，可按零件对声明允许值 |
-| 保存关闭重开验收 | build 与 verify 是两个独立的 FreeCADCmd 进程 |
+| 保存关闭重开验收 | 构建与验证分属两个独立 FreeCADCmd 进程 |
 | 证据与哈希 | `built.json` / `verify.json` / `result.json` / `report.md` + 全文件 SHA-256 |
-| RC2/RC3/实验性分级 | `PASS / FAIL / EXPERIMENTAL / NOT_VERIFIED` 四级状态 |
-| 检查点续跑 | `state/*.ok`，`--resume --run <id>` |
-| 工程图 / BOM / 原生爆炸 | 尚未实现，明确记 `NOT_VERIFIED` |
+| RC2 / RC3 / 实验性分级 | `PASS / FAIL / EXPERIMENTAL / NOT_VERIFIED` 四级状态 |
+| 检查点续跑 | `state/*.ok`，用 `--resume --run <id>` 续跑 |
 
-## 快速开始
+## 写自己的作业
 
-```bash
-python -m unittest discover -s tests
-python scripts/preflight.py --out /tmp/omnifc-preflight
-python scripts/run_job.py jobs/bicycle_road.json
-```
+| 字段 | 说明 |
+|---|---|
+| `schema_version` | 固定 `1.0` |
+| `job_id` | 作业标识，只允许字母、数字、`_`、`.`、`-` |
+| `document_type` | `part` 或 `assembly` |
+| `units` | 仅 `mm` |
+| `build_script` | 相对仓库根目录的建模脚本路径 |
+| `parameters` | 传给建模脚本的参数对象 |
+| `dependencies` | 可选，外部依赖的路径与 SHA-256 |
+| `outputs` | `document` 必填，`step` / `stl` 可选，均为相对文件名 |
+| `validation` | 可选，`geometry` 期望值、`interference` 零件对、`bbox_tolerance` |
 
-产物在 `outputs/<job_id>/<run_id>/`：`bicycle.FCStd`、`bicycle.step`、`bicycle.stl`、`built.json`、`verify.json`、`result.json`、`report.md`、`logs/`，建模脚本还会写出 `bicycle_mesh.json` 与 `bicycle_wireframe.json`。
+建模脚本从环境变量 `OMNIFC_JOB` 和 `OMNIFC_OUT` 读取作业与输出目录，并调用 `fc_common.save_outputs()` 写出模型和 `built.json`。可参考 `examples/bracket/build_bracket.py`。
 
-生成交互页面（可选，纯 Python）：
+完整字段语义与验收方法见 `docs/METHOD.md`。
 
-```bash
-OMNIFC_OUT=outputs/bicycle_road/<run_id> python examples/bicycle/make_viewer.py
-OMNIFC_OUT=outputs/bicycle_road/<run_id> python examples/bicycle/make_sim.py
-```
+## 状态与退出码
 
-`bracket_demo.json` 是 5 秒级烟雾测试，用来快速验证管线；正式案例看自行车。
+| 状态 | 含义 |
+|---|---|
+| `PASS` | 本机实测通过，有回读数据 |
+| `FAIL` | 实测不通过，附具体数值 |
+| `EXPERIMENTAL` | 可产生结果但稳定性未验收 |
+| `NOT_VERIFIED` | 未实现或未验证，不计为通过 |
 
-指定 FreeCADCmd（默认自动探测）：
-
-```bash
-python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "/d/FreeCAD LOG=D/Temp/FreeCAD/nsis.log/bin/freecadcmd.exe"
-```
+`run_job.py` 退出码：`0` 全部通过，`1` 检查失败，`2` 作业单无效或预检失败。
 
 ## 目录
 
@@ -52,9 +83,11 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "/d/FreeCAD LOG=D/
 | `scripts/preflight.py` | FreeCADCmd 探测与版本回读 |
 | `scripts/verify_in_freecad.py` | FreeCAD 侧重开验收 |
 | `scripts/fc_common.py` | 构建脚本的保存与测量助手 |
-| `scripts/lib/` | 哈希、原子写 JSON、作业单校验 |
-| `jobs/bracket_demo.json` | 可运行的示例作业 |
-| `examples/bicycle/` | 旗舰案例：自行车建模、查看器与仿真页生成器 |
+| `scripts/make_pages.py` | 由作业输出重建交互 HTML |
+| `scripts/lib/` | 哈希、原子写 JSON、几何极值、作业单校验 |
+| `jobs/bicycle_road.json` | 内置公路自行车作业 |
+| `jobs/bracket_demo.json` | 轻量烟雾测试作业 |
+| `examples/bicycle/` | 自行车建模与页面生成脚本 |
 | `examples/bracket/` | 烟雾测试建模脚本 |
 | `case-review/RESULT.md` | 自行车案例验收摘要 |
 | `docs/METHOD.md` | 方法论与验收分级 |
@@ -62,29 +95,28 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "/d/FreeCAD LOG=D/
 
 ## 装成 WorkBuddy Skill
 
-把整个仓库目录复制到 `~/.workbuddy-ai/skills/zionfreecad/`，或在 WorkBuddy 里安装为项目级 Skill。智能体会读取 `SKILL.md` 并按其中的流程调用脚本。
+把仓库目录复制到 `~/.workbuddy-ai/skills/zionfreecad/`，或在 WorkBuddy 中安装为项目级 Skill。智能体会读取 `SKILL.md` 并按其中的流程调用脚本。
 
-## 案例：公路自行车
+## 内置案例：公路自行车
 
 | 项 | 实测结果 |
 |---|---|
 | 实体 / 命名组 | 195 个实体，61 个命名组 |
 | 总体积 | 9,962,212.835 mm³ |
 | STEP 往返体积漂移 | 3.96e-05（阈值 1e-03） |
-| 牙盘 / 蜘蛛 / 链条环 / 牙盘轴套 vs 后下叉 | 4 对静态干涉全部 0 mm³ |
+| 牙盘 / 蜘蛛 / 链条环 / 牙盘轴套 对 后下叉 | 4 对静态干涉均为 0 mm³ |
 | 重开体积漂移 | < 1e-06 |
 | 判定 | 10 项 PASS，1 项 NOT_VERIFIED（独立 CAD 回读编辑） |
 
 详见 `case-review/RESULT.md`。
 
-## 实测范围
+## 已知边界
 
 | 项 | 状态 |
 |---|---|
-| FreeCAD 1.1.4 x64 + Windows + Python 3.13（编排器） | 实测通过 |
-| 参数化零件、FCStd/STEP/STL 导出、独立进程重开 | 实测通过 |
-| 静态实体干涉、体积/网格 bbox 回读 | 实测通过 |
+| 参数化零件、FCStd / STEP / STL 导出、独立进程重开 | 实测通过 |
+| 静态实体干涉、体积与网格 bbox 回读 | 实测通过 |
 | 其他 FreeCAD 主版本 | 未验证 |
 | 工程图 / BOM / 爆炸视图 / 连续运动仿真 | 未实现 |
 
-MIT 许可。原始方法论致谢见 `docs/METHOD.md`。
+MIT 许可，详见 `LICENSE`。原始方法论致谢见 `docs/METHOD.md`。

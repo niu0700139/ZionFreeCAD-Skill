@@ -15,6 +15,7 @@ description: Evidence-driven FreeCAD modeling and verification for WorkBuddy. Us
 4. 构建脚本在 FreeCADCmd 内运行，必须调用 `fc_common.save_outputs()` 写出 FCStd/STEP/STL 与 `built.json`。
 5. 验证脚本在**另一个 FreeCADCmd 进程**中重开文档，逐项输出 `PASS / FAIL / EXPERIMENTAL / NOT_VERIFIED`。
 6. 交付 `result.json`、`report.md` 和带 SHA-256 的证据清单。报告只能复述检查结果，不得把 `NOT_VERIFIED` 说成通过。
+7. 如需自行车案例的交互页面，运行 `python scripts/make_pages.py`，它会自动选最新一次作业输出并生成 HTML。
 
 ## 边界
 
