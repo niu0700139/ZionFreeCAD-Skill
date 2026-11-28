@@ -32,7 +32,28 @@ def chrome_candidates():
     return found
 
 
-def via_agent_browser(uri, pdf):
+def mm_value(text):
+    return float(re.sub(r"[^0-9.]", "", text) or 0)
+
+
+def check_pdf_size(pdf, width, height):
+    """Verify the PDF MediaBox matches the requested paper size."""
+    if not os.path.isfile(pdf) or os.path.getsize(pdf) == 0:
+        return False, "no PDF produced"
+    with open(pdf, "rb") as f:
+        data = f.read()
+    match = re.search(rb"/MediaBox\s*\[\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s*\]", data)
+    if not match:
+        return False, "PDF has no readable MediaBox"
+    actual = (float(match.group(3)), float(match.group(4)))
+    expected = (mm_value(width) * 72.0 / 25.4, mm_value(height) * 72.0 / 25.4)
+    if abs(actual[0] - expected[0]) > 2 or abs(actual[1] - expected[1]) > 2:
+        return False, "paper %.1fx%.1f pt, expected %.1fx%.1f pt" % (
+            actual[0], actual[1], expected[0], expected[1])
+    return True, "paper %gx%g mm verified" % (mm_value(width), mm_value(height))
+
+
+def via_agent_browser(uri, pdf, width, height):
     cli = shutil.which("agent-browser")
     if not cli:
         return None
@@ -43,9 +64,8 @@ def via_agent_browser(uri, pdf):
         opened = True
         subprocess.run([cli, "pdf", pdf], capture_output=True, text=True,
                        timeout=180, check=True)
-        if os.path.isfile(pdf) and os.path.getsize(pdf) > 0:
-            return {"status": PASS, "tool": "agent-browser", "detail": "SVG printed to PDF"}
-        return {"status": FAIL, "tool": "agent-browser", "detail": "no PDF produced"}
+        ok, detail = check_pdf_size(pdf, width, height)
+        return {"status": PASS if ok else FAIL, "tool": "agent-browser", "detail": detail}
     except Exception as exc:
         return {"status": FAIL, "tool": "agent-browser", "detail": str(exc)[:300]}
     finally:
@@ -56,15 +76,17 @@ def via_agent_browser(uri, pdf):
                 pass
 
 
-def via_chrome(uri, pdf):
+def via_chrome(uri, pdf, width, height):
     for exe in chrome_candidates():
         try:
             proc = subprocess.run(
                 [exe, "--headless=new", "--disable-gpu", "--no-sandbox",
                  "--print-to-pdf=" + pdf, uri],
                 capture_output=True, text=True, timeout=180)
-            if proc.returncode == 0 and os.path.isfile(pdf) and os.path.getsize(pdf) > 0:
-                return {"status": PASS, "tool": os.path.basename(exe), "detail": "SVG printed to PDF"}
+            if proc.returncode == 0:
+                ok, detail = check_pdf_size(pdf, width, height)
+                if ok:
+                    return {"status": PASS, "tool": os.path.basename(exe), "detail": detail}
         except Exception:
             continue
     return None
@@ -88,8 +110,7 @@ def via_cdp(svg_path, pdf, width, height):
     chrome = os.environ.get("CHROME_BIN") or (chrome_candidates() or [None])[0]
     if not chrome:
         return None
-    w_mm = float(re.sub(r"[^0-9.]", "", width) or 297)
-    h_mm = float(re.sub(r"[^0-9.]", "", height) or 210)
+    w_mm, h_mm = mm_value(width), mm_value(height)
     env = os.environ.copy()
     env["CHROME_BIN"] = chrome
     try:
@@ -97,8 +118,9 @@ def via_cdp(svg_path, pdf, width, height):
             [node, script, os.path.abspath(svg_path), os.path.abspath(pdf),
              str(w_mm), str(h_mm)],
             env=env, capture_output=True, text=True, timeout=180)
-        if proc.returncode == 0 and os.path.isfile(pdf) and os.path.getsize(pdf) > 0:
-            return {"status": PASS, "tool": "chrome-cdp", "detail": "%gx%g mm PDF" % (w_mm, h_mm)}
+        if proc.returncode == 0:
+            ok, detail = check_pdf_size(pdf, width, height)
+            return {"status": PASS if ok else FAIL, "tool": "chrome-cdp", "detail": detail}
         return {"status": FAIL, "tool": "chrome-cdp", "detail": (proc.stderr or "")[:300]}
     except Exception as exc:
         return {"status": FAIL, "tool": "chrome-cdp", "detail": str(exc)[:300]}
@@ -130,6 +152,7 @@ def main():
     args = ap.parse_args()
 
     result = {"status": NOT_VERIFIED, "tool": None, "detail": "no browser converter available"}
+    width, height = "297mm", "210mm"
     if os.path.isfile(args.svg):
         width, height = svg_size(args.svg)
         exact = via_cdp(args.svg, args.pdf, width, height)
@@ -139,7 +162,8 @@ def main():
     try:
         if wrapper:
             uri = Path(os.path.abspath(wrapper)).as_uri()
-            attempts = [via_agent_browser(uri, args.pdf), via_chrome(uri, args.pdf)]
+            attempts = [via_agent_browser(uri, args.pdf, width, height),
+                        via_chrome(uri, args.pdf, width, height)]
             for item in attempts:
                 if item is None:
                     continue

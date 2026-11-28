@@ -26,4 +26,4 @@ description: Evidence-driven FreeCAD modeling and verification for WorkBuddy. Us
 - OCC 的 BoundBox 对圆环面/放样面会虚大，bbox 只作粗筛；几何结论以体积回读和布尔求交为准。
 - 其他 FreeCAD 主版本未验收；换版本必须重跑预检并做一次实机回归。
 
-详见 `docs/METHOD.md` 与 `docs/TROUBLESHOOTING.md`。
+详见 `docs/METHOD.md`、`docs/DRAWING.md` 与 `docs/TROUBLESHOOTING.md`。

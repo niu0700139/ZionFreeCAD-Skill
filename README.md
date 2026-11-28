@@ -49,7 +49,7 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 
 ## 出图能力
 
-`document_type: "drawing"` 的作业会先建模并验收，再生成工程图：
+`document_type: "drawing"` 的作业会先建模并验收，再生成工程图。完整说明见 `docs/DRAWING.md`。
 
 | 产物 | 内容 |
 |---|---|
@@ -77,7 +77,7 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 
 建模脚本从环境变量 `OMNIFC_JOB` 和 `OMNIFC_OUT` 读取作业与输出目录，并调用 `fc_common.save_outputs()` 写出模型和 `built.json`。可参考 `examples/bracket/build_bracket.py`。
 
-完整字段语义与验收方法见 `docs/METHOD.md`。
+完整字段语义与验收方法见 `docs/METHOD.md`；出图字段、标注性质、PDF 依赖与边界见 `docs/DRAWING.md`。
 
 ## 状态与退出码
 
@@ -112,6 +112,7 @@ python scripts/run_job.py jobs/bicycle_road.json --freecadcmd "D:/path/to/freeca
 | `examples/bracket/` | 烟雾测试建模脚本 |
 | `case-review/RESULT.md` | 自行车案例验收摘要 |
 | `docs/METHOD.md` | 方法论与验收分级 |
+| `docs/DRAWING.md` | 出图作业、标注性质、PDF 与边界 |
 | `docs/TROUBLESHOOTING.md` | 无头 FreeCAD 踩坑 |
 
 ## 装成 WorkBuddy Skill

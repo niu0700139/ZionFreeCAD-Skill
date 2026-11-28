@@ -32,4 +32,4 @@
 | 中文编码 | 设 `PYTHONIOENCODING=utf-8`，避免 Windows 控制台乱码 |
 | 重跑 | 使用新的运行目录；`--resume --run <id>` 会跳过已有检查点的步骤 |
 | 失败定位 | 先看 `logs/verify.log`；`verify.json` 仍会写出，标明具体 FAIL 项 |
-| PDF 纸型 | `make_pdf.py` 优先用 `pdf_chrome.js` 经 CDP 指定 A4/A3；无 Node/Chrome 时退回浏览器 CLI，可能变成 Letter，此时按 `NOT_VERIFIED` 报告 |
+| PDF 纸型 | `make_pdf.py` 优先用 `pdf_chrome.js` 经 CDP 指定 A4/A3；所有路径都校验 `/MediaBox`，纸型不符判 `FAIL`；无转换器时记 `NOT_VERIFIED` |
